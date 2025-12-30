@@ -1,15 +1,20 @@
 import { useEffect } from 'react';
 import { Redirect } from 'expo-router';
 import { useAuth } from '../src/context/AuthContext';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
 
 export default function Index() {
   const { isAuthenticated, loading } = useAuth();
+
+  useEffect(() => {
+    console.log('Index screen mounted, loading:', loading, 'authenticated:', isAuthenticated);
+  }, [loading, isAuthenticated]);
 
   if (loading) {
     return (
       <View style={styles.container}>
         <ActivityIndicator size="large" color="#ffffff" />
+        <Text style={styles.loadingText}>Loading...</Text>
       </View>
     );
   }
@@ -27,6 +32,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  loadingText: {
+    color: '#ffffff',
+    marginTop: 10,
+    fontSize: 16,
   },
 });
 

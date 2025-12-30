@@ -33,33 +33,56 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const initAuth = async () => {
-      const token = await getToken();
-      const savedUser = await getUser();
+      try {
+        const token = await getToken();
+        const savedUser = await getUser();
 
-      if (token && savedUser) {
-        try {
-          const response = await authAPI.getMe();
-          const userData = response.data;
+        if (token && savedUser) {
+          try {
+            // Add timeout to prevent hanging
+            const timeoutPromise = new Promise((_, reject) =>
+              setTimeout(() => reject(new Error('Request timeout')), 5000)
+            );
+            
+            const response = await Promise.race([
+              authAPI.getMe(),
+              timeoutPromise
+            ]);
+            
+            const userData = response.data;
 
-          // Ensure devices array exists
-          if (!userData.devices) {
-            userData.devices = [];
+            // Ensure devices array exists
+            if (!userData.devices) {
+              userData.devices = [];
+            }
+
+            setUserState(userData);
+            await setUser(userData);
+            setIsAuthenticated(true);
+
+            // Check if user has given cookie consent (cookies field is null)
+            if (!checkCookieConsent(userData)) {
+              setShowCookieConsent(true);
+            }
+          } catch (error) {
+            console.error("Auth initialization error:", error);
+            // Clear invalid token/user data
+            await removeToken();
+            await removeUser();
+            setIsAuthenticated(false);
+            setUserState(null);
           }
-
-          setUserState(userData);
-          await setUser(userData);
-          setIsAuthenticated(true);
-
-          // Check if user has given cookie consent (cookies field is null)
-          if (!checkCookieConsent(userData)) {
-            setShowCookieConsent(true);
-          }
-        } catch (error) {
-          await removeToken();
-          await removeUser();
+        } else {
+          setIsAuthenticated(false);
+          setUserState(null);
         }
+      } catch (error) {
+        console.error("Error initializing auth:", error);
+        setIsAuthenticated(false);
+        setUserState(null);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     initAuth();

@@ -1,12 +1,17 @@
 import { Tabs } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
 import { Redirect } from 'expo-router';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
 
 export default function TabsLayout() {
   const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
-    return null;
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color="#ffffff" />
+      </View>
+    );
   }
 
   if (!isAuthenticated) {
@@ -49,4 +54,13 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#000000',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
 
